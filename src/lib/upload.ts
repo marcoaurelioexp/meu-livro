@@ -1,11 +1,12 @@
 import 'server-only'
 import { randomUUID } from 'crypto'
-import { writeFile, mkdir } from 'fs/promises'
+import { writeFile, mkdir, unlink, access } from 'fs/promises'
+import os from 'os'
 import path from 'path'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const UPLOAD_BASE_DIR = path.join(process.cwd(), 'uploads')
+const UPLOAD_BASE_DIR = path.join(os.homedir(), '.bookcraft', 'uploads')
 
 const MAX_AUDIO_SIZE = 500 * 1024 * 1024   // 500 MB
 const MAX_MANUSCRIPT_SIZE = 50 * 1024 * 1024  // 50 MB
@@ -41,18 +42,18 @@ const ALLOWED_MANUSCRIPT_SIGNATURES: MagicSignature[] = [
   { mimeType: 'text/plain', signature: [] }, // Text files — no reliable magic bytes
 ]
 
-function checkMagicBytes(buffer: Buffer, signatures: MagicSignature[]): boolean {
+function checkMagicBytes(buffer: Buffer, signatures: MagicSignature[]): string | null {
   for (const sig of signatures) {
-    if (sig.signature.length === 0) continue // text/plain — accept any
+    if (sig.signature.length === 0) return sig.mimeType // text/plain — accept any
 
     const offset = sig.offset ?? 0
     const matches = sig.signature.every(
       (byte, i) => buffer[offset + i] === byte
     )
 
-    if (matches) return true
+    if (matches) return sig.mimeType
   }
-  return false
+  return null
 }
 
 // ─── Path confinement ─────────────────────────────────────────────────────────
@@ -84,7 +85,7 @@ export interface UploadError {
 export async function saveAudioUpload(
   buffer: Buffer,
   originalName: string,
-  declaredMimeType: string
+  _declaredMimeType: string
 ): Promise<UploadResult | UploadError> {
   // Size check
   if (buffer.length > MAX_AUDIO_SIZE) {
@@ -92,8 +93,8 @@ export async function saveAudioUpload(
   }
 
   // Magic bytes validation
-  const isValidMime = checkMagicBytes(buffer, ALLOWED_AUDIO_SIGNATURES)
-  if (!isValidMime) {
+  const detectedMimeType = checkMagicBytes(buffer, ALLOWED_AUDIO_SIGNATURES)
+  if (!detectedMimeType) {
     return { error: 'Tipo de arquivo não suportado. Use MP3, MP4, WAV, OGG, FLAC ou WebM.' }
   }
 
@@ -111,7 +112,7 @@ export async function saveAudioUpload(
       filename: safeFilename,
       filePath: targetPath,
       fileSize: buffer.length,
-      mimeType: declaredMimeType,
+      mimeType: detectedMimeType,
     }
   } catch (err) {
     if (err instanceof Error && err.message.includes('Path traversal')) {
@@ -124,19 +125,17 @@ export async function saveAudioUpload(
 export async function saveManuscriptUpload(
   buffer: Buffer,
   originalName: string,
-  declaredMimeType: string
+  _declaredMimeType: string
 ): Promise<UploadResult | UploadError> {
   // Size check
   if (buffer.length > MAX_MANUSCRIPT_SIZE) {
     return { error: `Arquivo muito grande. Máximo: ${MAX_MANUSCRIPT_SIZE / 1024 / 1024}MB` }
   }
 
-  // Magic bytes validation (skip for text/plain)
-  if (declaredMimeType !== 'text/plain') {
-    const isValidMime = checkMagicBytes(buffer, ALLOWED_MANUSCRIPT_SIGNATURES)
-    if (!isValidMime) {
-      return { error: 'Tipo de arquivo não suportado. Use PDF, DOCX, DOC ou TXT.' }
-    }
+  // Magic bytes validation — always run; text/plain is accepted via empty signature
+  const detectedMimeType = checkMagicBytes(buffer, ALLOWED_MANUSCRIPT_SIGNATURES)
+  if (!detectedMimeType) {
+    return { error: 'Tipo de arquivo não suportado. Use PDF, DOCX, DOC ou TXT.' }
   }
 
   // Generate safe filename with UUID
@@ -153,7 +152,7 @@ export async function saveManuscriptUpload(
       filename: safeFilename,
       filePath: targetPath,
       fileSize: buffer.length,
-      mimeType: declaredMimeType,
+      mimeType: detectedMimeType,
     }
   } catch (err) {
     if (err instanceof Error && err.message.includes('Path traversal')) {
@@ -165,4 +164,31 @@ export async function saveManuscriptUpload(
 
 export function isUploadError(result: UploadResult | UploadError): result is UploadError {
   return 'error' in result
+}
+
+// ─── Delete uploaded file ──────────────────────────────────────────────────
+
+/**
+ * Safely deletes an uploaded file with path confinement.
+ * Returns true if deleted, false if file did not exist.
+ * Throws if path traversal is detected.
+ */
+export async function deleteUploadedFile(filePath: string): Promise<boolean> {
+  const resolvedBase = path.resolve(UPLOAD_BASE_DIR)
+  const resolvedPath = path.resolve(filePath)
+
+  if (!resolvedPath.startsWith(resolvedBase)) {
+    throw new Error('Path traversal detectado — operação de exclusão bloqueada')
+  }
+
+  try {
+    await access(resolvedPath)
+    await unlink(resolvedPath)
+    return true
+  } catch (err) {
+    if (err instanceof Error && 'code' in err && (err as NodeJS.ErrnoException).code === 'ENOENT') {
+      return false
+    }
+    throw err
+  }
 }

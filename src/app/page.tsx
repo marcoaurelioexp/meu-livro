@@ -1,81 +1,101 @@
 import Link from 'next/link'
-import { BookOpen, Mic, FileText, Sparkles } from 'lucide-react'
+import { BookOpen, Plus, BookMarked } from 'lucide-react'
+import { prisma } from '@/lib/prisma'
+import { BookCardWrapper } from '@/components/book/BookCardWrapper'
 
-export default function HomePage() {
+type BookStatus = 'draft' | 'generating' | 'ready' | 'exported'
+type BookMode = 'create' | 'improve'
+
+async function getBooks() {
+  const books = await prisma.book.findMany({
+    orderBy: { updatedAt: 'desc' },
+    select: {
+      id: true,
+      title: true,
+      mode: true,
+      status: true,
+      wordCount: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  })
+  return books
+}
+
+export default async function HomePage() {
+  const books = await getBooks()
+
   return (
-    <main className="flex flex-col min-h-screen">
+    <main className="flex flex-col min-h-screen bg-[#0F0F14]">
       {/* Header */}
-      <header className="border-b border-border px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BookOpen className="h-6 w-6 text-primary" />
-          <span className="text-lg font-semibold tracking-tight">BookCraft AI</span>
+      <header className="border-b border-[#2A2A3E] bg-[#12121A] px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-lg bg-amber-500/15 flex items-center justify-center">
+            <BookOpen className="h-4 w-4 text-amber-400" />
+          </div>
+          <span className="text-[#F0EEF8] text-lg font-semibold tracking-tight">
+            BookCraft AI
+          </span>
         </div>
+
+        <Link
+          href="/book/new"
+          className="inline-flex items-center gap-2 rounded-lg bg-amber-500 text-[#0F0F14] font-medium text-sm px-4 py-2 transition-opacity hover:opacity-90"
+        >
+          <Plus className="h-4 w-4" />
+          Novo livro
+        </Link>
       </header>
 
-      {/* Hero */}
-      <section className="flex-1 flex flex-col items-center justify-center px-6 py-20 text-center">
-        <div className="max-w-2xl mx-auto space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Powered by Claude AI</span>
-          </div>
-
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
-            Transforme suas ideias em{' '}
-            <span className="text-primary">livros reais</span>
-          </h1>
-
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Do rascunho ao manuscrito publicável. Crie livros completos com IA,
-            a partir de uma ideia, áudio gravado ou manuscrito existente.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+      {/* Content */}
+      <div className="flex-1 px-6 py-8 max-w-6xl mx-auto w-full">
+        {books.length === 0 ? (
+          /* Empty state */
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <div className="h-20 w-20 rounded-2xl bg-[#16161E] border border-[#2A2A3E] flex items-center justify-center mb-6">
+              <BookMarked className="h-9 w-9 text-[#6B667E]" />
+            </div>
+            <h2 className="text-[#F0EEF8] text-xl font-semibold mb-2">
+              Nenhum livro ainda
+            </h2>
+            <p className="text-[#A8A4C0] text-sm max-w-sm mb-8">
+              Comece criando seu primeiro livro com inteligência artificial — do rascunho ao
+              manuscrito publicavel.
+            </p>
             <Link
               href="/book/new"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground h-9 px-4 font-medium text-sm transition-opacity hover:opacity-90"
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-500 text-[#0F0F14] font-medium text-sm px-5 py-2.5 transition-opacity hover:opacity-90"
             >
-              <BookOpen className="h-4 w-4" />
-              Criar Livro
+              <Plus className="h-4 w-4" />
+              Criar seu primeiro livro
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Feature cards */}
-      <section className="px-6 pb-20">
-        <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Sparkles className="h-5 w-5 text-primary" />
+        ) : (
+          /* Book list */
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h1 className="text-[#F0EEF8] text-2xl font-bold">Meus livros</h1>
+                <p className="text-[#A8A4C0] text-sm mt-0.5">
+                  {books.length} {books.length === 1 ? 'livro' : 'livros'}
+                </p>
+              </div>
             </div>
-            <h3 className="font-semibold">Do zero</h3>
-            <p className="text-sm text-muted-foreground">
-              Descreva sua ideia e a IA estrutura e escreve o livro completo capítulo por capítulo.
-            </p>
-          </div>
 
-          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Mic className="h-5 w-5 text-primary" />
-            </div>
-            <h3 className="font-semibold">A partir de áudio</h3>
-            <p className="text-sm text-muted-foreground">
-              Grave ou envie áudios com suas ideias. A IA transcreve e transforma em um livro estruturado.
-            </p>
+            <BookCardWrapper
+              books={books.map((b) => ({
+                id: b.id,
+                title: b.title,
+                mode: b.mode as BookMode,
+                status: b.status as BookStatus,
+                wordCount: b.wordCount,
+                createdAt: b.createdAt.toISOString(),
+                updatedAt: b.updatedAt.toISOString(),
+              }))}
+            />
           </div>
-
-          <div className="rounded-xl border border-border bg-card p-6 space-y-3">
-            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <FileText className="h-5 w-5 text-primary" />
-            </div>
-            <h3 className="font-semibold">Melhorar manuscrito</h3>
-            <p className="text-sm text-muted-foreground">
-              Envie seu texto existente e a IA aprimora a escrita mantendo sua voz e estilo.
-            </p>
-          </div>
-        </div>
-      </section>
+        )}
+      </div>
     </main>
   )
 }

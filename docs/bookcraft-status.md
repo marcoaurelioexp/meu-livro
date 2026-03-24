@@ -1,6 +1,6 @@
 # Status: bookcraft-ai
-## Fase atual: QA Final — APROVADO (aguardando Security Audit)
-## Ultimo agente: QA Agent (QA Final)
+## Fase atual: Security Audit — APROVADO COM RESSALVAS
+## Ultimo agente: Security Agent (Security Audit pre-deploy)
 ## Branch: main
 
 ---
@@ -20,90 +20,60 @@
 
 ### Execucao
 
-#### Sprint 1: Setup e Infraestrutura
-- TASK-1.1 a 1.20: Concluidas OK
-- Code Review: APROVADO
-- QA: APROVADO (62/62 testes)
+#### Sprint 1: Setup e Infraestrutura — CONCLUIDA
+#### Sprint 2: Home e Selecao de Modo — CONCLUIDA
+#### Sprint 3: Upload e Processamento — CONCLUIDA
+#### Sprint 4: Geracao com Streaming — CONCLUIDA
+#### Sprint 5: Editor TipTap — CONCLUIDA
+#### Sprint 6: Modo Melhorar e Diff Visual — CONCLUIDA
+#### Sprint 7: Geracao de Imagens — CONCLUIDA
+#### Sprint 8: Exportacao PDF/DOCX/EPUB — CONCLUIDA
+#### Sprint 9: Configuracoes ABNT e Sumario — CONCLUIDA
+#### Sprint 10: Polimento e Testes — CONCLUIDA
 
-#### Sprint 2: Home e Selecao de Modo
-- TASK-2.1 a 2.10: Concluidas com correcoes pos-review
-- Blockers B1 (BookConfigSchema) e B2 (audio/manuscrito persistencia): resolvidos
-- Code Review: APROVADO apos correcoes
-
-#### Sprint 3: Upload e Processamento
-- Concluida OK
-
-#### Sprint 4: Geracao com Streaming
-- Concluida OK
-
-#### Sprint 5: Editor TipTap
-- TASK-5.1 a 5.8: Concluidas OK
-- Build: npm run build PASSOU — 14 rotas, 0 erros TypeScript
-
-#### Sprint 6: Modo Melhorar e Diff Visual
-- TASK-6.1 a 6.6: Concluidas OK
-- Build: npm run build PASSOU — 0 erros
-
-#### Sprint 7: Geracao de Imagens
-- Concluida OK
-
-#### Sprint 8: Exportacao PDF/DOCX/EPUB
-- Concluida OK
-
-#### Sprint 9: Configuracoes ABNT e Sumario
-- TASK-9.1: AbntSettings.tsx — campos de metadados adicionados (author, subtitle, publisher, city, edition) + re-export DEFAULT_ABNT e AbntConfig
-- TASK-9.2: toc.ts — ja existia implementado corretamente com TocEntry e generateTableOfContents
-- TASK-9.3: front-matter.ts — corrigido para ler de config.abnt.* (onde AbntSettings salva)
-- TASK-9.4: PagePreview.tsx — ja existia implementado
-- TASK-9.5: validators.ts — ja existia com abntSchema completo incluindo campos de metadados
-
-#### Sprint 10: Polimento e Testes
-- TASK-10.1: sprint10.test.ts — ja existia com todos os testes; corrigido regex `ignore all previous` em prompts.ts
-- TASK-10.2: Skeleton.tsx e editor/loading.tsx — ja existiam implementados
-- TASK-10.3: error.tsx em book/[bookId] — ja existia
-- TASK-10.4: layout.tsx — ja tinha metadata com template correto
-- TASK-10.5: Acessibilidade — aria-label nos botoes, focus-visible rings presentes
-- TASK-10.6: README.md — reescrito com todas as 9 secoes (descricao, funcionalidades, stack, instalacao, vars de ambiente, mock mode, banco, desenvolvimento, estrutura)
-- TASK-10.7: .env.example — todas as vars documentadas
-- TASK-10.8: npm run build PASSOU (0 erros TypeScript, 26 rotas) + npx vitest run PASSOU (94/94 testes)
-- TASK-10.9: Commit final realizado
-- TASK-10.10: Status file atualizado
-
-#### Code Review Final
+#### Code Review Final — APROVADO (com correcoes)
 - Report: `docs/bookcraft-review-final.md` — 2026-03-24
-- **Status: APROVADO apos correcoes** — Blockers corrigidos pelo Stack Agent
 
-#### QA Final — 2026-03-24
-- Report: `docs/bookcraft-qa-final.md`
-- **Status: APROVADO com ressalvas**
+#### QA Final — APROVADO com ressalvas
+- Report: `docs/bookcraft-qa-final.md` — 2026-03-24
 - Build: PASSOU — 26 rotas, 0 erros TypeScript
 - Testes: 94/94 passaram
-- TypeScript: 0 erros
-- Prisma: schema valido, 5 models
-- Seguranca: server-only presente em todos os modulos criticos + 5 Route Handlers; sanitizacao de prompt-injection ativa; BookConfigSchema validando em todos os handlers
-- Blockers do Code Review: CORRIGIDOS (BLOCKER-01 server-only + sanitizacao de imagem)
 
-### Blockers
+#### Security Audit — APROVADO COM RESSALVAS (requer correcoes High antes de deploy em rede)
+- Report: `docs/bookcraft-security-audit.md` — 2026-03-24
+- Problemas encontrados: 3 High, 5 Medium, 4 Low
+- Para deploy local (uso pessoal): APROVADO
+- Para deploy em rede compartilhada: corrigir High-01 e High-02 primeiro
 
-(nenhum — todos corrigidos)
+### Blockers para deploy em rede compartilhada
 
-### Pendencias tecnicas (pos-MVP)
+- **High-01:** CSRF ausente em 3 endpoints (`POST /api/books`, `POST /api/books/[bookId]/chapters`, `POST /api/optimize-prompt`) — implementar `src/middleware.ts` centralizado
+- **High-02:** CSRF ausente no proxy fal.ai (`src/app/api/fal/proxy/route.ts`) — adicionar verificacao de Origin
+- **High-03:** 6 vulnerabilidades High no npm audit (em dependencias transitivas do Prisma — nao afetam runtime de producao, mas corrigir com `npm audit fix`)
 
-- ESLint: regra `no-restricted-imports` com 30 falsos positivos em Route Handlers (configuracao incorreta — nao afeta runtime)
-- 2 imagens sem atributo `alt` (a11y) — ImageGenerationPanel.tsx e export/page.tsx
-- `<img>` em vez de `<Image />` do Next.js em ImageGallery e ImageGenerationPanel (performance)
-- Imports nao-usados em export/pdf e export/epub
-- front-matter.ts e toc.ts com JSON.parse manual em vez de parseJsonField
+### Pendencias tecnicas pos-MVP (Medium/Low do Audit)
+
+- Medium-01: Delimitadores `<user_content>` nos prompts (prompts.ts)
+- Medium-02: Timeout para processamento de DOCX com mammoth (process-manuscript/route.ts)
+- Medium-03: Verificacao de MAX_TOKENS_PER_BOOK antes de iniciar geracao (generate-chapter/route.ts)
+- Medium-04: AbortController e timeout server-side em generate-chapter (generate-chapter/route.ts)
+- Medium-05: `productionBrowserSourceMaps: false` no next.config.ts
+- Low-01: Remover 'unsafe-eval' da CSP para build de producao
+- Low-02: Pinnar versoes exatas de dependencias criticas no package.json
+- Low-04: Logging estruturado de acoes criticas (custo, upload, geracao)
+- ESLint: regra `no-restricted-imports` com 30 falsos positivos
+- 2 imagens sem atributo `alt` (a11y)
+- `<img>` em vez de `<Image />` do Next.js em ImageGallery
 - tokenUsage com valor fixo em vez do uso real da API
-- Dependencias sem versoes pinadas no package.json
 
 ### Resultado dos testes
 
 - **Build:** PASSOU — 26 rotas, 0 erros TypeScript
-- **Testes:** 94/94 passaram (2 test files — sprint1.test.ts + sprint10.test.ts)
+- **Testes:** 94/94 passaram (2 test files)
 - **TypeScript:** 0 erros
 - **Prisma:** schema valido
 
-### Proximos passos
+### Proximo passo
 
-Ativar **Security Audit** (modo security) — validacao de seguranca obrigatoria antes do deploy.
+Para **deploy local (uso pessoal):** aplicacao pronta.
+Para **deploy em rede compartilhada:** ativar Stack Agent para corrigir High-01 e High-02 (CSRF em 3 endpoints + proxy fal.ai) antes de prosseguir.

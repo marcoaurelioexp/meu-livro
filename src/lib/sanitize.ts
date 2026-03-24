@@ -1,3 +1,4 @@
+import 'server-only'
 import createDOMPurify from 'isomorphic-dompurify'
 
 const DOMPurify = createDOMPurify()

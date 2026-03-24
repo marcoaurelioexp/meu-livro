@@ -1,5 +1,30 @@
 import { z } from 'zod'
 
+// ─── ABNT sub-schema ──────────────────────────────────────────────────────────
+
+export const abntSchema = z
+  .object({
+    format: z.enum(['a5', 'a4', '14x21', 'pocket', 'custom']).optional(),
+    marginTop: z.number().min(10).max(50).optional(),
+    marginBottom: z.number().min(10).max(50).optional(),
+    marginInner: z.number().min(10).max(60).optional(),
+    marginOuter: z.number().min(10).max(50).optional(),
+    fontFamily: z.enum(['times', 'arial', 'calibri']).optional(),
+    fontSize: z.number().min(8).max(18).optional(),
+    lineSpacing: z.number().min(1).max(3).optional(),
+    paragraphIndent: z.number().min(0).max(30).optional(),
+    pageNumbers: z.boolean().optional(),
+    pageNumberPosition: z.enum(['top-outer', 'bottom-center']).optional(),
+    author: z.string().max(200).optional(),
+    subtitle: z.string().max(300).optional(),
+    publisher: z.string().max(200).optional(),
+    city: z.string().max(100).optional(),
+    edition: z.string().max(50).optional(),
+  })
+  .optional()
+
+export type AbntSchemaInput = z.infer<typeof abntSchema>
+
 // ─── Book Config ──────────────────────────────────────────────────────────────
 
 export const BookConfigSchema = z.object({
@@ -12,6 +37,7 @@ export const BookConfigSchema = z.object({
   targetWordCount: z.number().int().min(1000).max(500000).optional(),
   style: z.string().optional(),
   additionalInstructions: z.string().max(2000).optional(),
+  abnt: abntSchema,
 })
 
 export type BookConfig = z.infer<typeof BookConfigSchema>
