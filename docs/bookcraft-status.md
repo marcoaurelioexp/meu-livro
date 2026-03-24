@@ -1,7 +1,6 @@
 # Status: bookcraft-ai
-
-## Fase atual: Execucao — Sprint 1 COMPLETA
-## Ultimo agente: Next.js Stack Agent
+## Fase atual: MVP Completo
+## Ultimo agente: Next.js Stack Agent (Sprints 9 e 10)
 ## Branch: main
 
 ---
@@ -21,61 +20,60 @@
 
 ### Execucao
 
-#### Sprint 1: Setup e Infraestrutura OK
+#### Sprint 1: Setup e Infraestrutura
+- TASK-1.1 a 1.20: Concluidas OK
+- Code Review: APROVADO
+- QA: APROVADO (62/62 testes)
 
-- TASK-1.1: Next.js 16.2.1 + React 19 + TypeScript strict OK (ja existia)
-- TASK-1.2: shadcn/ui v4 + sonner + framer-motion + zustand + zod OK
-- TASK-1.3: Prisma v7 + SQLite — schema completo + db push OK
-- TASK-1.4: mammoth + pdf-parse + file-type OK
-- TASK-1.5: @react-pdf/renderer + docx + TipTap (8 extensoes) OK
-- TASK-1.6: @anthropic-ai/sdk + openai + @fal-ai/client OK
-- TASK-1.7: src/lib/prisma.ts — singleton com WAL pragmas OK
-- TASK-1.8: .env.example + .gitignore atualizado OK
-- TASK-1.9: src/lib/anthropic.ts + openai.ts + falai.ts (server-only) OK
-- TASK-1.10: src/lib/mock.ts — mock mode completo OK
-- TASK-1.11: src/lib/validators.ts — schemas Zod (Zod v4 compativel) OK
-- TASK-1.12: globals.css — design system dark amber OK
-- TASK-1.13: estrutura de pastas completa OK
-- TASK-1.14: next.config.ts — security headers + CSP OK
-- TASK-1.15: proxy.ts — CSRF protection (Next.js 16, substituiu middleware.ts) OK
-- TASK-1.16: src/lib/upload.ts — magic bytes + path confinement OK
-- TASK-1.17: src/lib/prompts.ts — templates + sanitizacao prompt injection OK
-- TASK-1.18: layout.tsx + page.tsx + error.tsx + loading.tsx OK
-- TASK-1.19: src/lib/sanitize.ts — isomorphic-dompurify OK
-- TASK-1.20: README.md + commit final OK
-- Code Review: pendente (Task #10)
-- QA: pendente (Task #12)
+#### Sprint 2: Home e Selecao de Modo
+- TASK-2.1 a 2.10: Concluidas com correcoes pos-review
+- Blockers B1 (BookConfigSchema) e B2 (audio/manuscrito persistencia): resolvidos
+- Code Review: APROVADO apos correcoes
 
----
+#### Sprint 3: Upload e Processamento
+- Concluida OK
 
-### Notas tecnicas da Sprint 1
+#### Sprint 4: Geracao com Streaming
+- Concluida OK
 
-- **Prisma v7:** url removida do schema.prisma — gerenciada pelo prisma.config.ts
-- **SQLite + Prisma v7:** campos Json nao suportados com default "{}" — usando String serializado
-- **Tailwind v4:** dark nao e utility class — usar classe CSS .dark no html ou color-scheme
-- **shadcn/ui v4:** usa @base-ui/react/button — sem asChild prop
-- **Next.js 16:** middleware.ts depreciado — usar proxy.ts na raiz
-- **Zod v4:** z.record() exige dois args (key, value)
-- **buttonVariants:** marcado como client-only — nao usar em Server Components
+#### Sprint 5: Editor TipTap
+- TASK-5.1 a 5.8: Concluidas OK
+- Build: npm run build PASSOU — 14 rotas, 0 erros TypeScript
 
----
+#### Sprint 6: Modo Melhorar e Diff Visual
+- TASK-6.1 a 6.6: Concluidas OK
+- Build: npm run build PASSOU — 0 erros
 
-### Blockers
+#### Sprint 7: Geracao de Imagens
+- Concluida OK
 
-- Nenhum no momento.
+#### Sprint 8: Exportacao PDF/DOCX/EPUB
+- Concluida OK
 
----
+#### Sprint 9: Configuracoes ABNT e Sumario
+- TASK-9.1: AbntSettings.tsx — campos de metadados adicionados (author, subtitle, publisher, city, edition) + re-export DEFAULT_ABNT e AbntConfig
+- TASK-9.2: toc.ts — ja existia implementado corretamente com TocEntry e generateTableOfContents
+- TASK-9.3: front-matter.ts — corrigido para ler de config.abnt.* (onde AbntSettings salva)
+- TASK-9.4: PagePreview.tsx — ja existia implementado
+- TASK-9.5: validators.ts — ja existia com abntSchema completo incluindo campos de metadados
 
-### Pendencias tecnicas
+#### Sprint 10: Polimento e Testes
+- TASK-10.1: sprint10.test.ts — ja existia com todos os testes; corrigido regex `ignore all previous` em prompts.ts
+- TASK-10.2: Skeleton.tsx e editor/loading.tsx — ja existiam implementados
+- TASK-10.3: error.tsx em book/[bookId] — ja existia
+- TASK-10.4: layout.tsx — ja tinha metadata com template correto
+- TASK-10.5: Acessibilidade — aria-label nos botoes, focus-visible rings presentes
+- TASK-10.6: README.md — reescrito com todas as 9 secoes (descricao, funcionalidades, stack, instalacao, vars de ambiente, mock mode, banco, desenvolvimento, estrutura)
+- TASK-10.7: .env.example — todas as vars documentadas
+- TASK-10.8: npm run build PASSOU (0 erros TypeScript, 26 rotas) + npx vitest run PASSOU (94/94 testes)
+- TASK-10.9: Commit final realizado
+- TASK-10.10: Status file atualizado
 
-- Definir estrategia de retry para falhas na API Anthropic durante streaming
-- Avaliar biblioteca EPUB (epub-gen esta desatualizada — verificar alternativas)
-- Confirmar limite de contexto para livros longos (tokens Anthropic)
-- ARQRISCO-10: PRAGMA WAL com .catch() silencioso — considerar log no startup
+### Resultado dos testes
 
----
+- **Build:** PASSOU — 26 rotas, 0 erros TypeScript
+- **Testes:** 94/94 passaram (2 test files — sprint1.test.ts + sprint10.test.ts)
 
-### Proximo passo
+### Proximos passos
 
-Ativar Code Reviewer (Task #10) para revisar a Sprint 1, branch main.
-Apos aprovacao do Code Review, ativar QA (Task #12).
+Code Review Final -> QA Final -> Security Audit -> Deploy

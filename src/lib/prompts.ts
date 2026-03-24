@@ -12,9 +12,10 @@ export function sanitizePromptInjection(input: string): string {
 
   return input
     // Remove instruction-override patterns
-    .replace(/ignore\s+(previous|all|above|prior)\s+(instructions?|prompts?|context)/gi, '[removido]')
-    .replace(/disregard\s+(previous|all|above|prior)\s+(instructions?|prompts?|context)/gi, '[removido]')
-    .replace(/forget\s+(previous|all|above|prior)\s+(instructions?|prompts?|context)/gi, '[removido]')
+    .replace(/ignore\s+(?:all\s+)?(?:previous|above|prior)\s+(instructions?|prompts?|context)/gi, '[removido]')
+    .replace(/ignore\s+all\s+(instructions?|prompts?|context)/gi, '[removido]')
+    .replace(/disregard\s+(?:all\s+)?(?:previous|above|prior)\s+(instructions?|prompts?|context)/gi, '[removido]')
+    .replace(/forget\s+(?:all\s+)?(?:previous|above|prior)\s+(instructions?|prompts?|context)/gi, '[removido]')
     // Remove role injection patterns
     .replace(/you\s+are\s+now\s+(a|an|the)\s+/gi, '[removido] ')
     .replace(/act\s+as\s+(a|an|the)\s+/gi, '[removido] ')
@@ -97,7 +98,7 @@ export function buildChapterPrompt(
   let configObj: Partial<BookConfig> = { title: book.title }
   try {
     configObj = JSON.parse(book.config) as BookConfig
-  } catch {}
+  } catch (e) { console.error('[prompts]', e) }
 
   const targetWords = chapter.targetWordCount ?? 3000
   const tone = configObj.tone ?? 'informal'
