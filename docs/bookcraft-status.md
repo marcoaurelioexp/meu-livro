@@ -1,6 +1,6 @@
 # Status: bookcraft-ai
-## Fase atual: MVP Completo
-## Ultimo agente: Next.js Stack Agent (Sprints 9 e 10)
+## Fase atual: QA Final — APROVADO (aguardando Security Audit)
+## Ultimo agente: QA Agent (QA Final)
 ## Branch: main
 
 ---
@@ -69,11 +69,41 @@
 - TASK-10.9: Commit final realizado
 - TASK-10.10: Status file atualizado
 
+#### Code Review Final
+- Report: `docs/bookcraft-review-final.md` — 2026-03-24
+- **Status: APROVADO apos correcoes** — Blockers corrigidos pelo Stack Agent
+
+#### QA Final — 2026-03-24
+- Report: `docs/bookcraft-qa-final.md`
+- **Status: APROVADO com ressalvas**
+- Build: PASSOU — 26 rotas, 0 erros TypeScript
+- Testes: 94/94 passaram
+- TypeScript: 0 erros
+- Prisma: schema valido, 5 models
+- Seguranca: server-only presente em todos os modulos criticos + 5 Route Handlers; sanitizacao de prompt-injection ativa; BookConfigSchema validando em todos os handlers
+- Blockers do Code Review: CORRIGIDOS (BLOCKER-01 server-only + sanitizacao de imagem)
+
+### Blockers
+
+(nenhum — todos corrigidos)
+
+### Pendencias tecnicas (pos-MVP)
+
+- ESLint: regra `no-restricted-imports` com 30 falsos positivos em Route Handlers (configuracao incorreta — nao afeta runtime)
+- 2 imagens sem atributo `alt` (a11y) — ImageGenerationPanel.tsx e export/page.tsx
+- `<img>` em vez de `<Image />` do Next.js em ImageGallery e ImageGenerationPanel (performance)
+- Imports nao-usados em export/pdf e export/epub
+- front-matter.ts e toc.ts com JSON.parse manual em vez de parseJsonField
+- tokenUsage com valor fixo em vez do uso real da API
+- Dependencias sem versoes pinadas no package.json
+
 ### Resultado dos testes
 
 - **Build:** PASSOU — 26 rotas, 0 erros TypeScript
 - **Testes:** 94/94 passaram (2 test files — sprint1.test.ts + sprint10.test.ts)
+- **TypeScript:** 0 erros
+- **Prisma:** schema valido
 
 ### Proximos passos
 
-Code Review Final -> QA Final -> Security Audit -> Deploy
+Ativar **Security Audit** (modo security) — validacao de seguranca obrigatoria antes do deploy.
