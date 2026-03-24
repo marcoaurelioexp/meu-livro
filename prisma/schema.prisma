@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Book {
+  id               String    @id @default(cuid())
+  title            String
+  mode             String
+  config           String    @default("{}")
+  structure        String?
+  status           String    @default("draft")
+  wordCount        Int       @default(0)
+  tokenUsage       Int       @default(0)
+  estimatedCost    Float     @default(0)
+  audioMinutesUsed Float     @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  chapters          Chapter[]
+  audioUploads      AudioUpload[]
+  manuscriptUploads ManuscriptUpload[]
+  images            BookImage[]
+}
+
+model Chapter {
+  id               String    @id @default(cuid())
+  bookId           String
+  order            Int
+  title            String
+  content          String    @default("{}")
+  originalContent  String?
+  generationStatus String    @default("pending")
+  approved         Boolean   @default(false)
+  wordCount        Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  book             Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  images           BookImage[]
+
+  @@index([bookId, order])
+  @@index([bookId, generationStatus])
+}
+
+model BookImage {
+  id              String   @id @default(cuid())
+  bookId          String
+  chapterId       String?
+  prompt          String
+  optimizedPrompt String
+  style           String
+  filename        String
+  originalUrl     String?
+  position        String
+  width           Int
+  height          Int
+  createdAt       DateTime @default(now())
+
+  book            Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  chapter         Chapter? @relation(fields: [chapterId], references: [id])
+
+  @@index([bookId])
+  @@index([chapterId])
+}
+
+model AudioUpload {
+  id                  String   @id @default(cuid())
+  bookId              String
+  fileName            String
+  filePath            String
+  mimeType            String
+  fileSize            Int
+  durationSeconds     Float?
+  transcription       String?
+  transcriptionStatus String   @default("pending")
+  createdAt           DateTime @default(now())
+
+  book                Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+  @@index([bookId, transcriptionStatus])
+}
+
+model ManuscriptUpload {
+  id                String   @id @default(cuid())
+  bookId            String
+  fileName          String
+  filePath          String
+  mimeType          String
+  fileSize          Int
+  extractedContent  String?
+  interventionLevel String?
+  processingStatus  String   @default("pending")
+  createdAt         DateTime @default(now())
+
+  book              Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([bookId])
+}
