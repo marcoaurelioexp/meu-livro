@@ -68,7 +68,7 @@ export default function BookLayout({
           {STEPS.map((step, index) => {
             const isActive = index === activeStepIndex
             const isCompleted = index < activeStepIndex
-            const isAccessible = index <= activeStepIndex
+            const isAccessible = index <= activeStepIndex + 1
 
             return (
               <div key={step.id} className="flex items-center gap-1 flex-1">

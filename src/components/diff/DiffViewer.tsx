@@ -133,7 +133,7 @@ export function DiffViewer({ original, improved, onAccept, onCancel }: DiffViewe
                 <p
                   key={`orig-${seg.paragraphIndex}`}
                   className={cn(
-                    'text-sm leading-relaxed px-2 py-1 rounded transition-opacity',
+                    'text-sm leading-relaxed px-2 py-1 rounded transition-opacity text-[#D0CDE0]',
                     bgByType[seg.type],
                     seg.type === 'removed' && accepted[seg.paragraphIndex]
                       ? 'opacity-30 line-through'
@@ -172,7 +172,7 @@ export function DiffViewer({ original, improved, onAccept, onCancel }: DiffViewe
                 >
                   <p
                     className={cn(
-                      'text-sm leading-relaxed transition-opacity',
+                      'text-sm leading-relaxed transition-opacity text-[#D0CDE0]',
                       seg.type === 'added' && !isAccepted ? 'opacity-30' : 'opacity-100'
                     )}
                   >

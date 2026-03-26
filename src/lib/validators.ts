@@ -28,10 +28,27 @@ export type AbntSchemaInput = z.infer<typeof abntSchema>
 // ─── Book Config ──────────────────────────────────────────────────────────────
 
 export const BookConfigSchema = z.object({
-  title: z.string().min(1, 'Título é obrigatório').max(200, 'Título muito longo'),
-  genre: z.string().optional(),
+  // Campos do formulário de configuração (config/page.tsx)
+  writingStyle: z.string().optional(),
+  tone: z.string().optional(),
+  languageType: z.string().optional(),
   targetAudience: z.string().optional(),
-  tone: z.enum(['formal', 'informal', 'technical', 'literary', 'didactic']).optional(),
+  ageRange: z.string().optional(),
+  estimatedLength: z.string().optional(),
+  format: z.string().optional(),
+  abntEnabled: z.boolean().optional(),
+  abntSettings: z.object({
+    marginTop: z.number().optional(),
+    marginBottom: z.number().optional(),
+    marginInner: z.number().optional(),
+    marginOuter: z.number().optional(),
+    fontFamily: z.string().optional(),
+    fontSize: z.number().optional(),
+    lineSpacing: z.number().optional(),
+  }).optional(),
+  // Campos legados / de uso interno
+  title: z.string().min(1).max(200).optional(),
+  genre: z.string().optional(),
   language: z.string().optional().default('pt-BR'),
   chapterCount: z.number().int().min(1).max(50).optional(),
   targetWordCount: z.number().int().min(1000).max(500000).optional(),

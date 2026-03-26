@@ -33,7 +33,7 @@ export function sanitizePromptInjection(input: string): string {
 // ─── Structure prompt ─────────────────────────────────────────────────────────
 
 export function buildStructurePrompt(config: BookConfig, transcription?: string): string {
-  const safeTitle = sanitizePromptInjection(config.title)
+  const safeTitle = sanitizePromptInjection(config.title ?? '')
   const safeGenre = sanitizePromptInjection(config.genre ?? '')
   const safeAudience = sanitizePromptInjection(config.targetAudience ?? '')
   const safeStyle = sanitizePromptInjection(config.style ?? '')

@@ -53,6 +53,7 @@ export function ChapterEditor({ chapterId, bookId, initialContent }: ChapterEdit
   )
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: TIPTAP_EXTENSIONS,
     content: initialContent ?? undefined,
     editorProps: {
